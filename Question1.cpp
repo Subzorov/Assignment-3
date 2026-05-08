@@ -97,9 +97,78 @@ public:
         if (newPrice < 0) { return 0; }
         return newPrice;
     }
+    void display () const override {}
 };
 
-int main ()
-{
+class Bulk_Item : public Permanent {
+private:
+    char* description;
+    bool isSet;
+public:
+    Bulk_Item(const char* name, float price, int day, int month, int year, const char* desc, bool set): Permanent(name, price, day, month, year), isSet(set) {
+        int length = strlen(desc);
+        description = new char[length + 1];
+        description[length] = '\0';
+        strcpy(description, desc);
+    }
+    
+    ~Bulk_Item() { delete[] description; }
+    float getPrice() const override {
+        if (isSet) { return getOriginalPrice(); }
+        return Permanent::getPrice();
+    }
+    void display() const override {
+        cout << "Bulk Item: " << getName() << ", Price: " << getPrice() 
+         << ", Description: " << description << ", isSet: " << isSet << endl;
+    }
+};
+
+class Pharmacy {
+private:
+    item** items;
+    int capacity;
+    int count;
+public:
+    Pharmacy(int size) : capacity(size), count(0) {
+        items = new item*[capacity];
+        for (int i = 0; i < capacity; i++) {
+            items[i] = nullptr;
+        }
+    }
+    ~Pharmacy() {
+        for (int i = 0; i < count; i++) { delete items[i]; }
+        delete[] items;
+    }
+    void AddItem(item* item) {
+        if (count < capacity) {
+            items[count] = item;
+            count++;
+        }
+    }
+    void DisplayItems() {
+        cout << "Current Date: " << endl;
+        currentDate().display();
+        for (int i = 0; i < count; i++) { items[i]->display(); }
+    }
+};
+
+int main() {
+    int itemCount = 4;
+    Pharmacy ph(itemCount);
+    
+    item* iptr = new Permanent("Glucometer", 5000, 15, 11, 2016);
+    ph.AddItem(iptr);
+    
+    iptr = new Perishable("Panadol", 20, 16, 11, 2018, 500);
+    ph.AddItem(iptr);
+    
+    iptr = new Bulk_Item("Gloves", 500, 12, 10, 2016, "Glove box for doctors", true);
+    ph.AddItem(iptr);
+    
+    iptr = new Bulk_Item("5CC Syringe", 90, 15, 7, 2017, "For Injections only", false);
+    ph.AddItem(iptr);
+    
+    ph.DisplayItems();
+    
     return 0;
 }
