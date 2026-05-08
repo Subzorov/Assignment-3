@@ -111,7 +111,7 @@ int main() {
         cout << "Error: " << msg << endl;
     }
     catch (...) {
-        cout << "An unknown error occurred!" << endl;
+        cout << "An error occurred!" << endl;
     }
     paper.showAllQuestions();
     return 0;
